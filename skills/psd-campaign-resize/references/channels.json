@@ -1,0 +1,294 @@
+[
+  {
+    "channel": "首页",
+    "placement": "站外延展 · M",
+    "width": 750,
+    "height": 990,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "webp",
+    "required_format": "webp",
+    "preserve_source_elements": true
+  },
+  {
+    "channel": "首页",
+    "placement": "首页活动区 · PC",
+    "width": 1800,
+    "height": 600,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "webp",
+    "required_format": "webp",
+    "preserve_source_elements": true
+  },
+  {
+    "channel": "首页",
+    "placement": "首页活动区 · M",
+    "width": 710,
+    "height": 890,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "webp",
+    "required_format": "webp",
+    "preserve_source_elements": true
+  },
+  {
+    "channel": "首页",
+    "placement": "活动区 Banner",
+    "width": 1920,
+    "height": 360,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "webp",
+    "required_format": "webp",
+    "preserve_source_elements": true
+  },
+  {
+    "channel": "首页",
+    "placement": "活动区 Banner",
+    "width": 750,
+    "height": 420,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "webp",
+    "required_format": "webp",
+    "preserve_source_elements": true
+  },
+  {
+    "channel": "集合页",
+    "placement": "图1顶部 · M",
+    "width": 750,
+    "height": 990,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "webp",
+    "required_format": "webp",
+    "preserve_source_elements": true
+  },
+  {
+    "channel": "用户",
+    "width": 728,
+    "height": 360,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "jpg",
+    "required_format": "jpg"
+  },
+  {
+    "channel": "用户",
+    "width": 720,
+    "height": 240,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "jpg",
+    "required_format": "jpg"
+  },
+  {
+    "channel": "用户",
+    "width": 600,
+    "height": 800,
+    "logo": true,
+    "cta": true,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "用户",
+    "width": 600,
+    "height": 500,
+    "logo": true,
+    "cta": true,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 300,
+    "height": 250,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 160,
+    "height": 600,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 468,
+    "height": 60,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 250,
+    "height": 250,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 728,
+    "height": 90,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 120,
+    "height": 600,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "联盟",
+    "width": 180,
+    "height": 150,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "私域",
+    "width": 750,
+    "height": 420,
+    "logo": true,
+    "cta": true,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "FB",
+    "width": 1280,
+    "height": 1280,
+    "logo": true,
+    "cta": true,
+    "onlyOffer": true,
+    "format": "png"
+  },
+  {
+    "channel": "谷歌",
+    "width": 600,
+    "height": 1067,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "谷歌",
+    "width": 1200,
+    "height": 628,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "谷歌",
+    "width": 1200,
+    "height": 1200,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "谷歌",
+    "width": 960,
+    "height": 1200,
+    "logo": true,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "YTKV",
+    "width": 2048,
+    "height": 1152,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "FB主页",
+    "width": 820,
+    "height": 312,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png",
+    "required_format": "png"
+  },
+  {
+    "channel": "FB主页",
+    "width": 640,
+    "height": 360,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png",
+    "required_format": "png"
+  },
+  {
+    "channel": "IG",
+    "width": 1200,
+    "height": 1200,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "IG",
+    "width": 1080,
+    "height": 1920,
+    "logo": false,
+    "cta": false,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "VIP",
+    "width": 1125,
+    "height": 630,
+    "logo": true,
+    "cta": true,
+    "onlyOffer": false,
+    "format": "png"
+  },
+  {
+    "channel": "VIP",
+    "width": 2400,
+    "height": 1344,
+    "logo": true,
+    "cta": true,
+    "onlyOffer": false,
+    "format": "png"
+  }
+]

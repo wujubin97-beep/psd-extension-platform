@@ -1,0 +1,2 @@
+# Pillow 为 WebP、图片读取及 PSD 导出核验提供支持。
+Pillow>=10,<14

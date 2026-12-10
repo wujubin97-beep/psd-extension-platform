@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PSD 延展中控台</title>
+<style>
+:root{color-scheme:dark;--bg:#161817;--panel:#202321;--line:#363b37;--text:#f1f3ec;--muted:#afb6af;--accent:#d4f58a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,sans-serif}
+header{max-width:1430px;margin:auto;padding:42px 32px 24px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:end;gap:16px}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,4vw,42px);letter-spacing:-.05em}h2{font-size:15px}p,small{color:var(--muted)}
+main{max-width:1430px;padding:25px 32px;margin:auto;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px}
+aside,section{min-width:0}aside{display:grid;gap:12px;align-content:start}.panel,.card,.empty{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px}.panel{display:grid;gap:10px}
+button,input,select{font:inherit;color:inherit}button,select,input[type=number]{border:1px solid var(--line);border-radius:8px;background:#292e2a;padding:8px 10px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.45;cursor:default}button.primary{background:var(--accent);color:#202717;font-weight:700;border-color:transparent}
+label{display:grid;gap:4px}input[type=range],input[type=checkbox]{accent-color:var(--accent)}input[type=number]{width:100%;min-width:0}.row{display:flex;align-items:center;gap:8px}.row>*{min-width:0}.row input[type=number]{flex:1}.row.head{justify-content:space-between}.drop{min-height:95px;border-style:dashed;overflow-wrap:anywhere}.drop.active{border-color:var(--accent)}#file{display:none}
+.presets{display:grid;grid-template-columns:1fr 1fr;gap:6px}.presets label{display:flex;align-items:center;gap:5px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(250px,100%),1fr));gap:12px;margin-top:12px}
+.card{display:grid;gap:10px;align-content:start}.stage{position:relative;height:220px;background:#151715;border-radius:8px;display:grid;place-items:center;overflow:hidden}.stage canvas{position:absolute;inset:0;margin:auto;max-height:100%;max-width:100%;object-fit:contain;width:auto;height:auto}
+.empty{margin-top:12px;min-height:300px;display:grid;place-content:center;text-align:center}.status{min-height:1.55em;overflow-wrap:anywhere}.error{color:#ffb3a5}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}[hidden]{display:none!important}
+@media(max-width:740px){main{grid-template-columns:1fr;padding:16px}header{padding:22px 16px;align-items:start;flex-direction:column}}
+</style>
+<header><div><h1>PSD 延展中控台</h1><p>导入设计稿，预览并导出多个尺寸 · <a href="/" style="color:var(--accent)">站外推广延展</a></p></div><button class="primary" id="export" disabled>批量导出 ZIP</button></header>
+<main>
+<aside>
+<div class="panel"><h2>源文件</h2><input type="file" id="file" accept=".psd"><button class="drop" id="drop">点击选择或拖入 PSD</button><small id="source">本地处理，支持 512 MB 以内的 PSD</small></div>
+<div class="panel"><h2>输出尺寸</h2><div class="presets" id="presets"></div><form class="row" id="custom"><input type="number" id="width" min="1" max="4096" placeholder="宽 px" aria-label="宽度" required><span>×</span><input type="number" id="height" min="1" max="4096" placeholder="高 px" aria-label="高度" required><button>添加</button></form></div>
+<div class="panel"><h2>适配方式</h2><label>默认方式<select id="mode"><option value="blur">模糊补边</option><option value="solid">纯色补边</option><option value="crop">等比裁切</option></select></label><label id="colorLabel" hidden>补边颜色<input type="color" id="color" value="#ffffff"></label><label>导出格式<select id="format"><option value="png">PNG</option><option value="jpg">JPG</option></select></label></div>
+</aside>
+<section><div class="row head"><h2>尺寸预览</h2><small id="count"></small></div><p class="status" id="status" role="status"></p><div class="empty" id="empty">导入 PSD 后在这里查看各尺寸效果</div><div class="cards" id="cards"></div></section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const presets = [[1920,1080],[1080,1080],[1080,1350],[1080,1920],[1440,600],[1200,628]];
+const sizes = new Map();
+let sourceImage, sourceName = '', loading = false, exporting = false;
+const status = (message = '', error = false) => {
+  $('status').textContent = message;
+  $('status').classList.toggle('error', error);
+};
+const refresh = () => {
+  $('count').textContent = sizes.size + ' 个尺寸';
+  $('export').disabled = !sourceImage || !sizes.size || exporting || loading;
+  $('empty').hidden = Boolean(sourceImage && sizes.size);
+  $('empty').textContent = sourceImage ? '选择或添加一个输出尺寸' : '导入 PSD 后在这里查看各尺寸效果';
+};
+function draw(item, preview, format = $('format').value) {
+  const {width, height, x, y} = item;
+  const canvas = preview ? item.canvas : document.createElement('canvas');
+  const scale = preview ? Math.min(1, 640 / Math.max(width, height)) : 1;
+  const w = canvas.width = Math.max(1, Math.round(width * scale));
+  const h = canvas.height = Math.max(1, Math.round(height * scale));
+  const ctx = canvas.getContext('2d');
+  const sw = sourceImage.naturalWidth, sh = sourceImage.naturalHeight;
+  const mode = item.mode || $('mode').value;
+  ctx.imageSmoothingQuality = 'high';
+  if (mode === 'solid' || mode === 'blur' || format === 'jpg') {
+    ctx.fillStyle = mode === 'solid' ? $('color').value : '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+  }
+  if (mode === 'blur') {
+    const blur = Math.max(1, Math.round(Math.min(w,h) * .035));
+    const fill = Math.max((w + blur * 6) / sw, (h + blur * 6) / sh);
+    ctx.filter = 'blur(' + blur + 'px)';
+    ctx.drawImage(sourceImage, (w - sw * fill) / 2, (h - sh * fill) / 2, sw * fill, sh * fill);
+    ctx.filter = 'none';
+  }
+  const fit = mode === 'crop' ? Math.max(w/sw,h/sh) : Math.min(w/sw,h/sh);
+  ctx.drawImage(sourceImage, (w-sw*fit)*x, (h-sh*fit)*y, sw*fit, sh*fit);
+  return canvas;
+}
+function redraw() {
+  $('cards').hidden = !sourceImage;
+  if (sourceImage) for (const item of sizes.values()) draw(item, true);
+  refresh();
+}
+function add(width, height) {
+  const key = width + '×' + height;
+  if (sizes.has(key)) return;
+  if (sizes.size >= 24) return status('每批最多 24 个尺寸。', true);
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = '<div class="row head"><h2>' + key + '</h2><button data-remove aria-label="移除此尺寸">移除</button></div><div class="stage"><canvas role="img" aria-label="尺寸预览"></canvas></div><label>适配方式<select><option value="">使用默认方式</option><option value="blur">模糊补边</option><option value="solid">纯色补边</option><option value="crop">等比裁切</option></select></label><label>左右位置<input type="range" min="0" max="100" value="50"></label><label>上下位置<input type="range" min="0" max="100" value="50"></label>';
+  const item = {width,height,canvas:card.querySelector('canvas'),mode:'',x:.5,y:.5,card};
+  sizes.set(key,item);
+  $('cards').append(card);
+  card.querySelector('[data-remove]').onclick = () => {
+    if (checks.has(key)) checks.get(key).checked = false;
+    remove(key);
+  };
+  card.querySelector('select').onchange = event => {
+    item.mode = event.target.value;
+    updateColor();
+    if (sourceImage) draw(item, true);
+  };
+  card.querySelectorAll('input').forEach((input, index) => input.oninput = () => {
+    item[index ? 'y' : 'x'] = input.value / 100;
+    if (sourceImage) draw(item, true);
+  });
+  if (sourceImage) draw(item, true);
+  refresh();
+}
+function remove(key) {
+  sizes.get(key)?.card.remove();
+  sizes.delete(key);
+  updateColor();
+  refresh();
+}
+function updateColor() {
+  $('colorLabel').hidden = $('mode').value !== 'solid' && ![...sizes.values()].some(item => item.mode === 'solid');
+}
+const checks = new Map();
+presets.forEach(([width,height], i) => {
+  const key = width + '×' + height, label = document.createElement('label'), input = document.createElement('input');
+  input.type = 'checkbox';
+  checks.set(key, input);
+  label.append(input, key);
+  $('presets').append(label);
+  input.onchange = () => {
+    if (input.checked) add(width,height);
+    else remove(key);
+    input.checked = sizes.has(key);
+  };
+  if (i < 4) { input.checked = true; add(width,height); }
+});
+$('custom').onsubmit = event => {
+  event.preventDefault();
+  const w = $('width').valueAsNumber, h = $('height').valueAsNumber;
+  add(w,h);
+  const check = checks.get(w + '×' + h);
+  if (check) check.checked = true;
+};
+for (const id of ['mode','color','format']) $(id).oninput = () => { updateColor(); redraw(); };
+async function load(file) {
+  if (!file || loading || exporting) return;
+  if (!/\.psd$/i.test(file.name)) return status('请选择 .psd 文件。', true);
+  if (file.size > 512 * 1024 * 1024) return status('PSD 超过 512 MB。', true);
+  loading = true;
+  refresh();
+  status('正在读取 ' + file.name + '…');
+  try {
+    const response = await fetch('/preview', {method:'POST',body:file});
+    if (!response.ok) throw new Error(await response.text());
+    const url = URL.createObjectURL(await response.blob());
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      sourceImage = image;
+      sourceName = file.name.slice(0,-4);
+    } finally { URL.revokeObjectURL(url); }
+    $('source').textContent = file.name + ' · ' + sourceImage.naturalWidth + '×' + sourceImage.naturalHeight;
+    status();
+    redraw();
+  } catch (error) { status(error.message || '读取失败，请重新导入。', true); }
+  finally { loading = false; refresh(); }
+}
+$('drop').onclick = () => $('file').click();
+$('file').onchange = () => { load($('file').files[0]); $('file').value = ''; };
+$('drop').ondragover = event => { event.preventDefault(); $('drop').classList.add('active'); };
+$('drop').ondragleave = () => $('drop').classList.remove('active');
+$('drop').ondrop = event => { event.preventDefault(); $('drop').classList.remove('active'); load(event.dataTransfer.files[0]); };
+const crcTable = Uint32Array.from({length:256}, (_, n) => {
+  for (let bit=0;bit<8;bit++) n = (n >>> 1) ^ (n & 1 ? 0xedb88320 : 0);
+  return n;
+});
+function zip(files) {
+  const local = [], directory = [];
+  let offset = 0, directoryLength = 0;
+  for (const {name,data} of files) {
+    const key = new TextEncoder().encode(name);
+    let crc = 0xffffffff;
+    for (const byte of data) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    crc ^= 0xffffffff;
+    const header = new DataView(new ArrayBuffer(30));
+    header.setUint32(0,0x04034b50,true);
+    header.setUint16(4,20,true);
+    header.setUint16(6,0x800,true);
+    header.setUint16(12,0x21,true);
+    header.setUint32(14,crc,true);
+    header.setUint32(18,data.length,true);
+    header.setUint32(22,data.length,true);
+    header.setUint16(26,key.length,true);
+    const entry = new DataView(new ArrayBuffer(46));
+    entry.setUint32(0,0x02014b50,true);
+    entry.setUint16(4,20,true);
+    new Uint8Array(entry.buffer).set(new Uint8Array(header.buffer,4,26),6);
+    entry.setUint32(42,offset,true);
+    local.push(header.buffer,key,data);
+    directory.push(entry.buffer,key);
+    offset += 30 + key.length + data.length;
+    directoryLength += 46 + key.length;
+  }
+  const end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0,0x06054b50,true);
+  end.setUint16(8,files.length,true);
+  end.setUint16(10,files.length,true);
+  end.setUint32(12,directoryLength,true);
+  end.setUint32(16,offset,true);
+  return new Blob([...local,...directory,end.buffer], {type:'application/zip'});
+}
+$('export').onclick = async () => {
+  exporting = true;
+  const controls = [...document.querySelectorAll('main button, main input, main select')];
+  controls.forEach(control => control.disabled = true);
+  refresh();
+  const format = $('format').value;
+  const safeName = sourceName.replace(/[\\/:*?"<>|]/g, '_').slice(0,100);
+  try {
+    const files = [];
+    for (const item of sizes.values()) {
+      status('正在导出 ' + (files.length + 1) + ' / ' + sizes.size);
+      const canvas = draw(item,false,format);
+      const blob = await new Promise((resolve,reject) => canvas.toBlob(
+        value => value ? resolve(value) : reject(new Error('图片编码失败')),
+        format === 'jpg' ? 'image/jpeg' : 'image/png', .94
+      ));
+      canvas.width = canvas.height = 0;
+      files.push({name:safeName+'_'+item.width+'x'+item.height+'.'+format,data:new Uint8Array(await blob.arrayBuffer())});
+    }
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(zip(files));
+    link.href = url;
+    link.download = safeName + '_延展.zip';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status('已生成 ' + files.length + ' 张图，ZIP 已交给浏览器下载。');
+  } catch (error) { status('导出失败，试试减少尺寸数量。' ,true); }
+  finally {
+    exporting = false;
+    controls.forEach(control => control.disabled = false);
+    refresh();
+  }
+};
+redraw();
+</script>
+</html>

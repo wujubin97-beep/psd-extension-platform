@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渠道尺寸延展</title>
+<style>
+:root{color-scheme:dark;--page:#161817;--panel:#212421;--line:#393d37;--text:#f1f3eb;--muted:#b0b7ad;--accent:#d4f58a}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:15px/1.55 system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:35px 28px 70px}header{display:flex;justify-content:space-between;gap:18px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:26px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.05em}h2{font-size:20px}h3{font-size:14px}
+a{color:var(--accent)}p,small{color:var(--muted)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.63fr);gap:16px}
+.panel,.asset{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.panel{display:grid;align-content:start;gap:12px}
+.drop{min-height:126px;width:100%;border:1px dashed #64745a;border-radius:9px;background:#262d25;color:var(--text);font:inherit;font-weight:650;padding:16px;cursor:pointer;overflow-wrap:anywhere}
+.drop.over,.drop:hover:not(:disabled){border-color:var(--accent)}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+fieldset{border:1px solid var(--line);border-radius:8px;margin:0;padding:10px}legend{padding:0 5px}.channel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:7px}.channel-grid label{white-space:nowrap}.channel-grid input{accent-color:var(--accent)}.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.secondary{background:transparent;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer;font:inherit}progress{accent-color:var(--accent);width:100%;height:12px}.status{min-height:1.55em;overflow-wrap:anywhere}.status.error{color:#ffb5aa}
+.download{display:inline-block;justify-self:start;text-decoration:none;color:#202817;background:var(--accent);border-radius:8px;padding:8px 13px;font-weight:700}
+.heading{margin-top:25px}.assets{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(212px,1fr));gap:12px}
+.asset{padding:10px;display:grid;gap:7px}.asset img{display:block;width:100%;height:150px;object-fit:contain;background:#171917;border-radius:6px}
+ .asset-controls{display:grid;gap:9px}.asset-controls label{display:grid;grid-template-columns:1fr minmax(65px,85px);align-items:center;gap:8px}.asset-controls input{width:100%;background:#242824;color:inherit;border:1px solid var(--line);border-radius:5px;padding:5px}.asset .full-size{display:inline-block}.comparison{margin-top:16px}.comparison img{display:block;width:min(100%,640px);max-height:330px;object-fit:contain;object-position:left center}.asset details{min-width:0}.asset summary{cursor:pointer}.review-actions{margin:10px 0}.asset .approved{color:var(--accent)}[hidden]{display:none!important}@media(max-width:720px){main{padding:20px 15px 55px}.setup{grid-template-columns:1fr}header{align-items:start;flex-direction:column}}
+</style>
+<main>
+<header><h1>渠道尺寸延展</h1><a href="/resize">基础尺寸适配</a></header>
+<div class="setup">
+  <section class="panel">
+    <h2>延展任务</h2>
+    <small>规则版本 <!-- RULES_VERSION --></small>
+    <small id="pilot-hint" hidden>单选「用户」时，Codex 会读取图层清单和缩略预览。</small>
+    <small id="layout-hint" hidden>首页 750×990 和 VIP 会员日按版位构图及用字，避开原稿人脸。</small>
+    <fieldset id="channels"><legend>选择推广渠道</legend>
+      <div class="actions"><label><input type="checkbox" id="all" checked> 全选</label><small id="selection"></small></div>
+      <div class="channel-grid"><!-- CHANNELS -->
+        <label hidden><input type="checkbox" id="vip-member-day" value="dec-member-day"> VIP 会员日 <small id="vip-size-count"></small></label>
+      </div>
+    </fieldset>
+    <fieldset id="formats"><legend>下载格式</legend>
+      <div class="actions">
+        <label><input type="checkbox" name="format" value="psd" checked> PSD</label>
+        <label><input type="checkbox" name="format" value="png" checked> PNG</label>
+        <label><input type="checkbox" name="format" value="jpg"> JPG</label>
+      </div>
+      <small id="format-hint">ZIP 包含勾选格式和渠道规定格式</small>
+    </fieldset>
+    <input type="file" id="source" accept=".psd" hidden>
+    <button class="drop" id="drop">拖入 PSD，或点击选择</button>
+    <small>支持《主K-3》主稿结构和按角色命名的活动 PSD。</small>
+    <a href="/master">查看主稿图层要求</a>
+  </section>
+  <section class="panel">
+    <div class="actions"><h2>任务进度</h2><button type="button" class="secondary" id="reload">重新加载</button></div>
+    <p class="status" id="status" role="status">等待导入主稿</p>
+    <p id="pilot-analysis" hidden></p>
+    <form id="pilot-clarify" hidden>
+      <label for="pilot-note">补充图层说明</label>
+      <input id="pilot-note" maxlength="500" required>
+      <button type="submit" class="secondary">按说明重新分析</button>
+    </form>
+    <progress id="progress" max="24" value="0" aria-label="已完成尺寸" hidden></progress>
+    <a class="download" id="download" hidden>下载交付 ZIP</a>
+  </section>
+</div>
+<section id="results" hidden>
+  <h2 class="heading">成图预览</h2>
+  <details id="comparison" class="comparison" hidden><summary>查看原 PSD 合成预览</summary>
+    <img id="original" alt="原 PSD 合成预览">
+  </details>
+  <div class="actions review-actions">
+    <button type="button" class="secondary" id="expand" hidden>确认代表图，生成其余尺寸</button>
+    <button type="button" class="secondary" id="pack-approved" hidden>打包通过的尺寸</button>
+    <small id="review-count"></small>
+  </div>
+  <div class="assets" id="assets"></div>
+</section>
+</main>
+<script type="application/json" id="preset-data"><!-- PRESET_DETAILS --></script>
+<script>
+const $ = id => document.getElementById(id);
+let current = null, uploading = false, rendered = null, timer;
+let presetDetails = {};
+try { presetDetails = JSON.parse($('preset-data').textContent); } catch {}
+const setStatus = (message, error = false) => {
+  $('status').textContent = message;
+  $('status').classList.toggle('error', error);
+};
+const checks = [...document.querySelectorAll('input[name="channel"]')];
+const vip = $('vip-member-day');
+const vipSizeCount = (presetDetails[vip.value] || []).length;
+const selectionKey = 'campaign-selected-channels';
+const formatKey = 'campaign-selected-formats';
+const presetKey = 'campaign-selected-preset';
+const formats = [...document.querySelectorAll('input[name="format"]')];
+const selectedFormats = () => formats.filter(input => input.checked);
+let regularChannels = checks.filter(input => input.checked).map(input => input.value);
+try {
+  const saved = JSON.parse(sessionStorage.getItem(selectionKey));
+  if (Array.isArray(saved)) regularChannels = saved;
+  const savedFormats = JSON.parse(sessionStorage.getItem(formatKey));
+  if (Array.isArray(savedFormats)) for (const input of formats) input.checked = savedFormats.includes(input.value);
+  vip.checked = Boolean(vipSizeCount) && sessionStorage.getItem(presetKey) === vip.value;
+} catch {}
+vip.closest('label').hidden = !vipSizeCount;
+$('vip-size-count').textContent = vipSizeCount;
+function showSelection() {
+  for (const input of checks) input.checked = !vip.checked && regularChannels.includes(input.value);
+  updateChannels();
+}
+function saveSelection() {
+  try {
+    sessionStorage.setItem(selectionKey, JSON.stringify(regularChannels));
+    sessionStorage.setItem(presetKey, vip.checked ? vip.value : '');
+  } catch {}
+  showSelection();
+}
+function selectedChannels() {
+  return checks.filter(input => input.checked);
+}
+function updateChannels() {
+  const selected = selectedChannels();
+  const busy = uploading || isBusy(current);
+  $('channels').disabled = Boolean(busy);
+  $('formats').disabled = Boolean(busy);
+  $('drop').disabled = Boolean(busy) || (!vip.checked && !selected.length) || !selectedFormats().length;
+  $('format-hint').textContent = selectedFormats().length ? 'ZIP 包含勾选格式和渠道规定格式' : '请至少选择一种下载格式';
+  $('all').checked = selected.length === checks.length;
+  $('all').indeterminate = selected.length > 0 && selected.length < checks.length;
+  const count = selected.reduce((total, input) => total + Number(input.dataset.count), 0);
+  $('selection').textContent = vip.checked ? '1 个渠道 · ' + vipSizeCount + ' 个尺寸' :
+    selected.length + ' 个渠道 · ' + count + ' 个尺寸';
+}
+const isBusy = state => state && ['queued', 'processing', 'packaging'].includes(state.phase);
+const controls = {
+  personX: ['人物左右（%）', -15, 15, 0],
+  personY: ['人物上下（%）', -15, 15, 0],
+  personScale: ['人物大小（%）', 85, 115, 100],
+  copyX: ['文案左右（%）', -15, 15, 0],
+  copyY: ['文案上下（%）', -15, 15, 0],
+  offerScale: ['主优惠字号（%）', 75, 125, 100]
+};
+const jobRoot = '/jobs';
+const routeAsset = url => jobRoot + url.slice(5);
+function makeButton(label, click) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'secondary';
+  button.textContent = label;
+  button.onclick = click;
+  return button;
+}
+async function reviewAction(action, fields = {}) {
+  if (!current || uploading || isBusy(current)) return;
+  uploading = true;
+  updateChannels();
+  const id = current.id;
+  try {
+    const params = new URLSearchParams({action,job:id});
+    const body = JSON.stringify(fields).padEnd(26, ' ');
+    const r = await fetch('/jobs?' + params, {method:'POST',body});
+    if (!r.ok) throw Error(await r.text());
+    update(await r.json());
+
+  } catch (error) {
+    setStatus(error.message, true);
+  } finally {
+    uploading = false;
+    updateChannels();
+    if (isBusy(current)) check('/jobs/' + id);
+  }
+}
+function addReview(card, item) {
+  const target = {index:item.index, version:item.version};
+  const actions = document.createElement('div');
+  actions.className = 'actions';
+  const approve = makeButton(item.approved ? '撤销通过' : '标记通过',
+    () => reviewAction('approve',{...target,approved:!item.approved}));
+  if (item.approved) approve.classList.add('approved');
+  actions.append(approve);
+  const details = document.createElement('details');
+  const title = document.createElement('summary');
+  title.textContent = '调整并重做';
+  const form = document.createElement('form');
+  form.className = 'asset-controls';
+  for (const [key,[label,min,max,initial]] of Object.entries(controls)) {
+    if (item.layoutRule && key === 'offerScale') continue;
+    if (item.preset === 'dec-member-day' && key === 'copyY') continue;
+    if (item.layoutRule === 'vip-home-mobile' && item.person && key === 'copyX') continue;
+    if (!item.person && key.startsWith('person')) continue;
+    const row = document.createElement('label');
+    row.textContent = label;
+    const input = document.createElement('input');
+    Object.assign(input,{name:key,type:'number',min,max,step:1,required:true,
+                         value:item.adjustments[key] ?? initial});
+    row.append(input);
+    form.append(row);
+  }
+  const redo = makeButton('只重做这张',null);
+  redo.type = 'submit';
+  form.append(redo);
+  form.onsubmit = event => {
+    event.preventDefault();
+    reviewAction('redo',{...target,adjustments:Object.fromEntries(
+      [...new FormData(form)].map(([key,value]) => [key,Number(value)]))});
+  };
+  details.append(title,form);
+  card.append(actions,details);
+}
+function update(state) {
+  current = state;
+  updateChannels();
+  $('progress').hidden = !state || !isBusy(state);
+  const staged = Boolean(state?.staged);
+  const assets = state?.assets || [];
+  const approved = assets.filter(item => item.approved).length;
+  $('download').hidden = !state || (staged ? !state.packaged : state.phase !== 'done');
+  $('results').hidden = !state || (!assets.length && !state.original);
+  $('comparison').hidden = !state?.original;
+  $('pilot-analysis').hidden = !state?.analysis;
+  $('pilot-analysis').textContent = state?.analysis || '';
+  $('pilot-clarify').hidden = state?.phase !== 'analysis_review';
+  if (state?.original && $('original').getAttribute('src') !== routeAsset(state.original)) $('original').src = routeAsset(state.original);
+  $('expand').hidden = !staged || state.phase !== 'samples';
+  $('expand').disabled = !assets.length || assets.some(item => item.representative && !item.approved);
+  $('pack-approved').hidden = !staged || state.phase !== 'review';
+  $('pack-approved').disabled = !approved;
+  $('review-count').textContent = staged && assets.length ? approved + ' / ' + assets.length + ' 款已通过' : '';
+  if (!state) return;
+  $('progress').max = state.total;
+  $('progress').value = state.completed;
+  setStatus((state.phase === 'processing' ? state.completed + ' / ' + state.total + ' · ' : '') + state.message, state.phase === 'error');
+  $('download').href = '/jobs/' + state.id + '/download';
+  const renderKey = [state.id,state.revision,state.phase].join(':');
+  if (rendered === renderKey) return;
+  rendered = renderKey;
+  $('assets').replaceChildren(...state.assets.map(item => {
+    const card = document.createElement('article');
+    card.className = 'asset';
+    const title = document.createElement('h3');
+    title.textContent = [item.channel,item.placement].filter(Boolean).join(' · ') + ' · ' + item.width + ' × ' + item.height;
+    const image = document.createElement('img');
+    image.src = routeAsset(item.url);
+    image.loading = 'lazy';
+    image.alt = title.textContent;
+    const metadata = document.createElement('small');
+    const color = {white:'白色 Logo',black:'黑色 Logo',none:''}[item.logoColor];
+    metadata.textContent = (item.delivery || [item.format]).join(" · ").toUpperCase() + (color ? ' · ' + color : '');
+    const full = document.createElement('a');
+    full.href = routeAsset(item.url);
+    full.target = '_blank';
+    full.rel = 'noopener';
+    full.textContent = '打开原尺寸成图';
+    card.append(title,image,metadata,full);
+    if (staged && !isBusy(state)) addReview(card,item);
+    return card;
+  }));
+}
+async function check(url = '/jobs/current') {
+  clearTimeout(timer);
+  try {
+    const response = await fetch(url);
+    if (!response.ok) throw Error('暂时无法读取任务状态，正在重试。');
+    const state = await response.json();
+    if (uploading) return;
+    update(state);
+    if (isBusy(state)) timer = setTimeout(() => check(url), 1400);
+  } catch (error) {
+    if (uploading) return;
+    setStatus(error.message, true);
+    timer = setTimeout(() => check('/jobs/current'), 2500);
+  }
+}
+async function upload(file) {
+  const preset = vip.checked ? vip.value : '';
+  if (!file || uploading || isBusy(current) || (!preset && !selectedChannels().length) || !selectedFormats().length) return;
+  if (!/\.psd$/i.test(file.name)) return setStatus('请选择 .psd 文件。', true);
+  if (file.size > 512 * 1024 * 1024) return setStatus('PSD 超过 512 MB。', true);
+  uploading = true;
+  updateChannels();
+  $('download').hidden = true;
+  $('results').hidden = true;
+  $('drop').textContent = file.name;
+  setStatus('正在上传 PSD…');
+  let next = null;
+  try {
+    const params = new URLSearchParams({filename:file.name,review:"1"});
+    if (preset) params.set('preset', preset);
+    else for (const input of selectedChannels()) params.append('channel', input.value);
+    for (const input of selectedFormats()) params.append('format', input.value);
+    const response = await fetch('/jobs?' + params, {method:'POST',body:file});
+    if (!response.ok) throw Error(await response.text());
+    next = await response.json();
+  } catch (error) {
+    update(current);
+    setStatus(error.message || '导入失败，请重试。', true);
+  } finally {
+    uploading = false;
+    if (next) {
+      update(next);
+      check('/jobs/' + next.id);
+    } else {
+      updateChannels();
+    }
+  }
+}
+$('drop').onclick = () => $('source').click();
+$('source').onchange = () => { upload($('source').files[0]); $('source').value = ''; };
+$('drop').ondragover = event => { event.preventDefault(); $('drop').classList.toggle('over', !isBusy(current)); };
+$('drop').ondragleave = () => $('drop').classList.remove('over');
+$('drop').ondrop = event => { event.preventDefault(); $('drop').classList.remove('over'); upload(event.dataTransfer.files[0]); };
+window.addEventListener('dragover', event => { if ([...event.dataTransfer.types].includes('Files')) event.preventDefault(); });
+window.addEventListener('drop', event => { if ([...event.dataTransfer.types].includes('Files')) event.preventDefault(); });
+$('all').onchange = () => {
+  regularChannels = $('all').checked ? checks.map(input => input.value) : [];
+  vip.checked = false;
+  saveSelection();
+};
+for (const input of checks) input.onchange = () => {
+  regularChannels = selectedChannels().map(item => item.value);
+  vip.checked = false;
+  saveSelection();
+};
+vip.onchange = saveSelection;
+for (const input of formats) input.onchange = () => {
+  try { sessionStorage.setItem(formatKey, JSON.stringify(selectedFormats().map(item => item.value))); } catch {}
+  updateChannels();
+};
+$('expand').onclick = () => reviewAction('expand');
+$('pack-approved').onclick = () => reviewAction('package');
+$('pilot-clarify').onsubmit = event => {
+  event.preventDefault();
+  const clarification = $('pilot-note').value.trim();
+  if (clarification) reviewAction('clarify', {clarification});
+};
+$('reload').onclick = () => window.location.reload();
+showSelection();
+check();
+</script>
+</html>

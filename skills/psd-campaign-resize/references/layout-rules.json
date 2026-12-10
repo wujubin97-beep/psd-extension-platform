@@ -1,0 +1,101 @@
+{
+  "home-mobile": {
+    "eyebrow": ["GeneralSans-Semibold", 28, 30],
+    "headline": ["GeneralSans-Semibold", 48, 48],
+    "description": ["GeneralSans-Medium", 26, 32],
+    "date": ["GeneralSans-Regular", 24, 32],
+    "cta": ["GeneralSans-Medium", 28, 28],
+    "button": [339, 75],
+    "gaps": [7, 7, 36, 10],
+    "copyWidth": 600
+  },
+  "vip-mobile": {
+    "eyebrow": ["GeneralSans-Semibold", 28, 30],
+    "headline": ["Inter-SemiBold", 36, 55],
+    "description": ["GeneralSans-Regular", 16, 32],
+    "date": ["GeneralSans-Regular", 16, 32],
+    "cta": ["GeneralSans-Medium", 22, 28],
+    "button": [234, 60],
+    "gaps": [16.2, 11.1, 43.7, 10.4],
+    "copyWidth": 440,
+    "sceneZoom": 1.25,
+    "centerInk": true,
+    "portraitFraming": {
+      "faceCenter": [0.797, 0.384],
+      "sceneZoom": 1.182,
+      "copyCenter": 0.334,
+      "singleLine": ["headline"]
+    }
+  },
+  "vip-desktop": {
+    "eyebrow": ["GeneralSans-Semibold", 28, 30],
+    "headline": ["Inter-SemiBold", 55, 55],
+    "description": ["GeneralSans-Regular", 22, 30],
+    "date": ["GeneralSans-Regular", 24, 32],
+    "cta": ["GeneralSans-Medium", 22, 28],
+    "button": [234, 60],
+    "gaps": [16.2, 15.6, 28.5, 12.5],
+    "copyWidth": 700,
+    "faceOffsetY": -20,
+    "centerInk": true
+  },
+  "app-mobile": {
+    "eyebrow": ["GeneralSans-Semibold", 28, 30],
+    "headline": ["GeneralSans-Semibold", 48, 48],
+    "description": ["GeneralSans-Regular", 24, 32],
+    "date": ["GeneralSans-Regular", 24, 32],
+    "cta": ["GeneralSans-Medium", 28, 28],
+    "button": [339, 75],
+    "gaps": [16.5, 10.8, 26.1, 17.5],
+    "copyWidth": 600,
+    "requireDate": true,
+    "centerInk": true
+  },
+  "promotion-1080": {
+    "eyebrow": ["GeneralSans-Semibold", 48, 30],
+    "headline": ["Inter-SemiBold", 73.03, 73.03],
+    "description": ["GeneralSans-Medium", 28, 30],
+    "date": ["GeneralSans-Regular", 28, 30],
+    "gaps": [18.7, 21.9, 16, 16],
+    "copyWidth": 884,
+    "centerInk": true
+  },
+  "promotion-1086": {
+    "eyebrow": ["GeneralSans-Semibold", 48, 30],
+    "headline": ["Inter-SemiBold", 73.03, 73.03],
+    "description": ["GeneralSans-Medium", 28, 30],
+    "date": ["GeneralSans-Regular", 28, 30],
+    "gaps": [18.7, 21.9, 16, 16],
+    "copyWidth": 888,
+    "centerInk": true
+  },
+  "promotion-750": {
+    "eyebrow": ["GeneralSans-Semibold", 28, 30],
+    "headline": ["Inter-SemiBold", 36, 55],
+    "description": ["GeneralSans-Regular", 16, 32],
+    "date": ["GeneralSans-Regular", 16, 32],
+    "gaps": [16.2, 11.1, 45.1, 0],
+    "copyWidth": 440,
+    "requireDate": true,
+    "sceneZoom": 1.25,
+    "centerInk": true
+  },
+  "vip-home-mobile": {
+    "eyebrow": ["GeneralSans-Semibold", 28, 30],
+    "headline": ["GeneralSans-Semibold", 48, 48],
+    "description": ["GeneralSans-Medium", 26, 32],
+    "date": ["GeneralSans-Regular", 24, 32],
+    "cta": ["GeneralSans-Medium", 28, 28],
+    "button": [339, 75],
+    "gaps": [17.5, 11.2, 37.0, 17.5],
+    "copyWidth": 600,
+    "centerInk": true,
+    "portraitFraming": {
+      "faceCenter": [0.565, 0.222],
+      "sceneZoom": 0.7373,
+      "copyCenter": 0.5,
+      "bottomInset": 72,
+      "singleLine": ["headline", "description"]
+    }
+  }
+}

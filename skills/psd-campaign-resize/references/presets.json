@@ -1,0 +1,92 @@
+{
+  "dec-member-day": {
+    "name": "12 月会员日",
+    "specs": [
+      {
+        "slot": "home-mobile",
+        "channel": "网站首页",
+        "placement": "移动端",
+        "width": 750,
+        "height": 990,
+        "cta": true,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "webp",
+        "cta_text": "GET IT NOW",
+        "required_format": "webp",
+        "layoutRule": "vip-home-mobile"
+      },
+      {
+        "slot": "vip-mobile",
+        "channel": "VIP 专属集合页",
+        "placement": "移动端",
+        "width": 750,
+        "height": 420,
+        "cta": true,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "webp",
+        "cta_text": "Go to the App",
+        "required_format": "webp"
+      },
+      {
+        "slot": "vip-desktop",
+        "channel": "VIP 专属集合页",
+        "placement": "电脑端",
+        "width": 1920,
+        "height": 360,
+        "cta": true,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "webp",
+        "cta_text": "Go to the App",
+        "required_format": "webp"
+      },
+      {
+        "slot": "app-mobile",
+        "channel": "APP 首页",
+        "placement": "",
+        "width": 750,
+        "height": 990,
+        "cta": true,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "png",
+        "cta_text": "REDEEM NOW"
+      },
+      {
+        "slot": "promotion-1080",
+        "channel": "渠道宣发",
+        "placement": "",
+        "width": 1080,
+        "height": 1440,
+        "cta": false,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "png"
+      },
+      {
+        "slot": "promotion-1086",
+        "channel": "渠道宣发",
+        "placement": "",
+        "width": 1086,
+        "height": 1448,
+        "cta": false,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "png"
+      },
+      {
+        "slot": "promotion-750",
+        "channel": "渠道宣发",
+        "placement": "",
+        "width": 750,
+        "height": 420,
+        "cta": false,
+        "logo": false,
+        "onlyOffer": false,
+        "format": "png"
+      }
+    ]
+  }
+}
